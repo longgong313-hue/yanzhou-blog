@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c3330"/>
+      <stop offset="55%" stop-color="#3c4641"/>
+      <stop offset="100%" stop-color="#1f2523"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.3" r="0.52">
+      <stop offset="0%" stop-color="#e9dfc7" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#b9ad95" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#2c3330" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#121615"/>
+      <stop offset="100%" stop-color="#232b28"/>
+    </linearGradient>
+    <filter id="blurSoft"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <!-- Lattice window rays -->
+  <g opacity="0.12" fill="#f3ecd9">
+    <rect x="940" y="-40" width="120" height="980" transform="skewX(-18)"/>
+    <rect x="1120" y="-40" width="140" height="980" transform="skewX(-18)"/>
+    <rect x="1320" y="-40" width="90" height="980" transform="skewX(-18)"/>
+  </g>
+  <!-- Distant mist -->
+  <ellipse cx="420" cy="240" rx="460" ry="90" fill="#d8d1c2" opacity="0.09" filter="url(#blurSoft)"/>
+  <ellipse cx="1180" cy="680" rx="520" ry="110" fill="#d8d1c2" opacity="0.08" filter="url(#blurSoft)"/>
+  <!-- Rice paper sheet -->
+  <rect x="250" y="210" width="1100" height="530" rx="18" fill="#ede6d6" opacity="0.12"/>
+  <rect x="266" y="226" width="1068" height="498" rx="12" fill="none" stroke="#efe9da" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Carved inkstone silhouette -->
+  <g transform="translate(800 490)">
+    <ellipse cx="0" cy="70" rx="340" ry="115" fill="#0d1110" opacity="0.45" filter="url(#blurSoft)"/>
+    <rect x="-320" y="-120" width="640" height="240" rx="88" fill="url(#ink)" stroke="#626b65" stroke-opacity="0.35" stroke-width="3"/>
+    <ellipse cx="-20" cy="0" rx="220" ry="72" fill="#0e1211"/>
+    <ellipse cx="-20" cy="0" rx="190" ry="52" fill="#18201e"/>
+    <!-- Ink ripples -->
+    <ellipse cx="-18" cy="2" rx="140" ry="34" fill="none" stroke="#9aa59d" stroke-opacity="0.22" stroke-width="2"/>
+    <ellipse cx="-18" cy="2" rx="92" ry="20" fill="none" stroke="#c8cfca" stroke-opacity="0.2" stroke-width="1.5"/>
+    <ellipse cx="-18" cy="2" rx="44" ry="9" fill="none" stroke="#e9e4d7" stroke-opacity="0.28" stroke-width="1.5"/>
+  </g>
+  <!-- Calligraphy brush -->
+  <g transform="rotate(-14 820 340)">
+    <rect x="440" y="305" width="700" height="22" rx="11" fill="#8b6b4d"/>
+    <rect x="430" y="303" width="38" height="26" rx="6" fill="#d9cbb0" opacity="0.85"/>
+    <path d="M430 316 C390 296, 355 304, 330 316 C355 328, 390 336, 430 316 Z" fill="#161b19"/>
+  </g>
+  <!-- Vermilion seal accent -->
+  <g transform="translate(1240 605)">
+    <rect x="0" y="0" width="58" height="58" rx="10" fill="#c45842" opacity="0.86"/>
+    <rect x="7" y="7" width="44" height="44" rx="5" fill="none" stroke="#f7f2e7" stroke-opacity="0.72" stroke-width="2"/>
+    <path d="M18 22H40M29 18V40M19 36H39" stroke="#f7f2e7" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

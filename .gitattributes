@@ -1,0 +1,21 @@
+# 统一换行符，避免 Windows / macOS 协作时出现整文件 diff
+* text=auto
+
+# 文本文件
+*.html text
+*.css text
+*.js text
+*.svg text
+*.md text
+*.json text
+
+# 二进制资源
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

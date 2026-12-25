@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c2f26"/>
+      <stop offset="55%" stop-color="#2e231c"/>
+      <stop offset="100%" stop-color="#1e1612"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" cx="0.5" cy="0.48" r="0.45">
+      <stop offset="0%" stop-color="#f2c48d" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#2e231c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="broth" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5b869"/>
+      <stop offset="100%" stop-color="#b97b32"/>
+    </linearGradient>
+    <filter id="steamBlur"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#table)"/>
+  <rect width="1600" height="900" fill="url(#warmGlow)"/>
+  <!-- Steam wisps -->
+  <g fill="none" stroke="#f7f1e6" stroke-linecap="round" opacity="0.28" filter="url(#steamBlur)">
+    <path d="M680 340 C640 250, 720 180, 675 95" stroke-width="26"/>
+    <path d="M800 320 C840 220, 760 150, 815 70" stroke-width="30"/>
+    <path d="M930 345 C895 255, 965 185, 920 105" stroke-width="22"/>
+  </g>
+  <!-- Ceramic bowl shadow -->
+  <ellipse cx="800" cy="655" rx="280" ry="64" fill="#0d0907" opacity="0.55"/>
+  <!-- Handmade ceramic bowl -->
+  <path d="M475 450 C490 660, 630 700, 800 700 C970 700, 1110 660, 1125 450 Z" fill="#dfd7c9"/>
+  <path d="M495 500 C540 660, 650 688, 800 688 C950 688, 1060 660, 1105 500 Z" fill="#c9beac" opacity="0.5"/>
+  <!-- Broth rim -->
+  <ellipse cx="800" cy="450" rx="325" ry="102" fill="#ece5d8"/>
+  <ellipse cx="800" cy="452" rx="292" ry="84" fill="url(#broth)"/>
+  <!-- Soft noodles curves -->
+  <g fill="none" stroke="#f5e7be" stroke-width="14" stroke-linecap="round" opacity="0.92">
+    <path d="M585 455 Q680 410 785 460 T995 445"/>
+    <path d="M610 476 Q710 434 815 480 T1010 462"/>
+    <path d="M640 436 Q735 396 845 438 T970 430"/>
+  </g>
+  <!-- Soft-boiled egg -->
+  <g transform="translate(925 426) rotate(12)">
+    <ellipse cx="0" cy="0" rx="54" ry="42" fill="#f9f5eb"/>
+    <ellipse cx="-2" cy="2" rx="30" ry="24" fill="#eb9b38"/>
+    <ellipse cx="-10" cy="-5" rx="9" ry="6" fill="#ffd995" opacity="0.7"/>
+  </g>
+  <!-- Bamboo shoots & scallions -->
+  <g fill="#618d52">
+    <circle cx="660" cy="442" r="10"/><circle cx="690" cy="456" r="9"/>
+    <circle cx="715" cy="432" r="10"/><circle cx="755" cy="448" r="8"/>
+    <circle cx="792" cy="426" r="9"/><circle cx="632" cy="462" r="8"/>
+  </g>
+  <!-- Wooden chopsticks -->
+  <g stroke="#a87c51" stroke-width="12" stroke-linecap="round">
+    <line x1="870" y1="686" x2="1280" y2="570"/>
+    <line x1="885" y1="712" x2="1295" y2="600"/>
+  </g>
+</svg>

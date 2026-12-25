@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9e4da"/>
+      <stop offset="60%" stop-color="#dcd5c8"/>
+      <stop offset="100%" stop-color="#c9c1b2"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c5ab8b"/>
+      <stop offset="100%" stop-color="#9e8263"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="0.78" cy="0.32" r="0.38">
+      <stop offset="0%" stop-color="#ffe8b8" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#f3c97d" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f3c97d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222a28"/>
+      <stop offset="100%" stop-color="#374844"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <rect width="1600" height="900" fill="url(#lampGlow)"/>
+  <!-- Window soft shadow -->
+  <rect x="90" y="70" width="440" height="440" rx="14" fill="#f7f4ed" opacity="0.75"/>
+  <rect x="304" y="70" width="12" height="440" fill="#d9d2c5"/>
+  <rect x="90" y="284" width="440" height="12" fill="#d9d2c5"/>
+  <!-- Desk surface -->
+  <rect x="0" y="570" width="1600" height="330" fill="url(#desk)"/>
+  <rect x="0" y="570" width="1600" height="10" fill="#e6d6be" opacity="0.45"/>
+  <!-- Monitor / Laptop -->
+  <g transform="translate(500 260)">
+    <rect x="0" y="0" width="540" height="340" rx="22" fill="#2b3130"/>
+    <rect x="18" y="18" width="504" height="304" rx="12" fill="url(#screen)"/>
+    <!-- Minimal UI bars on screen -->
+    <rect x="52" y="56" width="180" height="16" rx="8" fill="#89a89d" opacity="0.6"/>
+    <rect x="52" y="92" width="380" height="118" rx="12" fill="#1b2220" opacity="0.75"/>
+    <path d="M52 178 Q150 112, 260 156 T432 132" fill="none" stroke="#c45842" stroke-width="5" stroke-linecap="round"/>
+    <rect x="52" y="232" width="120" height="58" rx="10" fill="#2f3b38"/>
+    <rect x="188" y="232" width="120" height="58" rx="10" fill="#2f3b38"/>
+    <rect x="324" y="232" width="108" height="58" rx="10" fill="#2f3b38"/>
+    <!-- Base -->
+    <path d="M-64 340 H604 L578 366 H-38 Z" fill="#cfd3d1"/>
+  </g>
+  <!-- Mechanical keyboard -->
+  <g transform="translate(520 676)">
+    <rect x="0" y="0" width="500" height="116" rx="14" fill="#f3efe7" stroke="#c7bfb1" stroke-width="3"/>
+    <g fill="#d7d0c4">
+      <rect x="24" y="22" width="44" height="20" rx="4"/><rect x="76" y="22" width="44" height="20" rx="4"/>
+      <rect x="128" y="22" width="44" height="20" rx="4"/><rect x="180" y="22" width="44" height="20" rx="4"/>
+      <rect x="232" y="22" width="44" height="20" rx="4"/><rect x="284" y="22" width="44" height="20" rx="4"/>
+      <rect x="336" y="22" width="44" height="20" rx="4"/><rect x="388" y="22" width="88" height="20" rx="4" fill="#c45842" opacity="0.82"/>
+      <rect x="24" y="50" width="60" height="20" rx="4"/><rect x="92" y="50" width="44" height="20" rx="4"/>
+      <rect x="144" y="50" width="44" height="20" rx="4"/><rect x="196" y="50" width="44" height="20" rx="4"/>
+      <rect x="248" y="50" width="44" height="20" rx="4"/><rect x="300" y="50" width="44" height="20" rx="4"/>
+      <rect x="352" y="50" width="44" height="20" rx="4"/><rect x="404" y="50" width="72" height="20" rx="4"/>
+      <rect x="116" y="78" width="248" height="20" rx="4" fill="#e5dfd5"/>
+    </g>
+  </g>
+  <!-- Brass Desk Lamp -->
+  <g transform="translate(1220 220)">
+    <path d="M50 370 L18 140 L-60 60" fill="none" stroke="#b99352" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="382" rx="76" ry="18" fill="#a88346"/>
+    <path d="M-132 100 C-102 22, -26 12, -2 72 Z" fill="#c7a05d"/>
+  </g>
+  <!-- Mirrorless camera -->
+  <g transform="translate(230 582)">
+    <rect x="0" y="22" width="168" height="106" rx="16" fill="#252928"/>
+    <rect x="38" y="6" width="56" height="22" rx="6" fill="#3a403f"/>
+    <circle cx="96" cy="76" r="40" fill="#181c1b" stroke="#858c89" stroke-width="5"/>
+    <circle cx="96" cy="76" r="24" fill="#2b4540"/>
+    <circle cx="88" cy="68" r="7" fill="#d8eee8" opacity="0.55"/>
+  </g>
+</svg>
