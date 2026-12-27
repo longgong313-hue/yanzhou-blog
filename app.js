@@ -104,6 +104,7 @@
       "videoModalClose",
       "playerShell",
       "modalCover",
+      "playerVideo",
       "playerCenterPlay",
       "playerStatusPill",
       "pcPlayBtn",
@@ -748,11 +749,32 @@
     stopPlayback();
 
     const cat = getCategory(post.category);
+    const hasVideo = Boolean(post.video);
     state.playerDurationSec = parseDurationToSec(post.duration);
     state.playerProgressSec = 0;
 
+    el.playerShell.classList.remove("portrait", "no-video");
+    el.playerShell.style.removeProperty("--ar");
+
     el.modalCover.src = post.cover;
     el.modalCover.alt = post.title;
+    el.modalCover.hidden = hasVideo;
+
+    if (hasVideo) {
+      el.playerVideo.hidden = false;
+      el.playerVideo.poster = post.cover;
+      el.playerVideo.src = post.video;
+      el.playerVideo.muted = false;
+      el.pcMuteBtn.classList.remove("muted");
+      el.pcMuteBtn.setAttribute("aria-pressed", "false");
+    } else {
+      el.playerVideo.hidden = true;
+      el.playerVideo.removeAttribute("src");
+      el.playerVideo.removeAttribute("poster");
+      el.playerVideo.load();
+      el.playerShell.classList.add("no-video");
+    }
+
     el.pcCurrentTime.textContent = "00:00";
     el.pcDuration.textContent = post.duration;
     el.pcProgress.value = "0";
@@ -831,36 +853,28 @@
   }
 
   function togglePlayback() {
-    if (state.playerPlaying) {
-      stopPlayback();
-    } else {
-      startPlayback();
+    const post = state.posts.find((p) => p.id === state.activePostId);
+    if (!post || !post.video) {
+      showToast("This story has no video uploaded yet");
+      return;
     }
-  }
-
-  function startPlayback() {
-    state.playerPlaying = true;
-    el.playerShell.classList.add("playing");
-    el.playerStatusPill.hidden = false;
-    togglePlayIcons(true);
-
-    clearInterval(state.playerTimer);
-    state.playerTimer = setInterval(() => {
-      state.playerProgressSec += 1;
-      if (state.playerProgressSec >= state.playerDurationSec) {
-        state.playerProgressSec = state.playerDurationSec;
-        stopPlayback();
+    if (el.playerVideo.paused || el.playerVideo.ended) {
+      const p = el.playerVideo.play();
+      if (p && p.catch) {
+        p.catch(() => showToast("Playback was blocked by the browser"));
       }
-      el.pcCurrentTime.textContent = formatSec(state.playerProgressSec);
-      const pct = (state.playerProgressSec / state.playerDurationSec) * 100;
-      el.pcProgress.value = String(pct);
-    }, 1000);
+    } else {
+      el.playerVideo.pause();
+    }
   }
 
   function stopPlayback() {
     state.playerPlaying = false;
     clearInterval(state.playerTimer);
     state.playerTimer = null;
+    if (el.playerVideo && !el.playerVideo.paused) {
+      el.playerVideo.pause();
+    }
     el.playerShell.classList.remove("playing");
     el.playerStatusPill.hidden = true;
     togglePlayIcons(false);
@@ -1067,12 +1081,11 @@
     if (!title || !summary) return;
 
     const categoryFallbackCovers = {
-      animal: "assets/animal-red-panda.jpg",
-      funny: "assets/funny-corgi-bubble.jpg",
-      tech: "assets/tech-desk-setup.svg",
-      documentary: "assets/doc-inkstone.svg",
-      travel: "assets/travel-jiangnan-rain.svg",
-      food: "assets/food-broth-noodles.svg"
+      animal: "assets/covers/amazing-animals.jpg",
+      funny: "assets/covers/built-every-step.jpg",
+      tech: "assets/covers/laser-microchip.jpg",
+      documentary: "assets/covers/history-of-the-world.jpg",
+      food: "assets/covers/shrimp-wontons-part1.jpg"
     };
 
     const today = new Date().toISOString().slice(0, 10);
@@ -1086,7 +1099,7 @@
       likes: 12,
       author: state.currentUser ? state.currentUser.nickname : "YanZhou",
       featured: false,
-      cover: categoryFallbackCovers[category] || "assets/hero-ink-boat.jpg",
+      cover: categoryFallbackCovers[category] || "assets/covers/amazing-animals.jpg",
       summary,
       article: [summary, "Newly published on YanZhou Blog. Thanks for stopping by and watching!"],
       tags: tags.length ? tags : ["Original"],
@@ -1144,7 +1157,7 @@
       sections: [
         {
           heading: "1. Personal & Non-Commercial Viewing",
-          body: "YanZhou Blog is a personal video and visual journal offering curated content in Animals, Comedy, Tech, Documentaries, Travel, and Food for personal enjoyment and non-commercial sharing."
+          body: "YanZhou Blog is a personal video and visual journal offering curated content in Animals, Animation, Tech, Documentaries, and Food for personal enjoyment and non-commercial sharing."
         },
         {
           heading: "2. Member Access to Category Pages",
@@ -1332,13 +1345,68 @@
     });
     el.playerCenterPlay.addEventListener("click", togglePlayback);
     el.pcPlayBtn.addEventListener("click", togglePlayback);
+
+    el.playerVideo.addEventListener("loadedmetadata", () => {
+      const w = el.playerVideo.videoWidth || 16;
+      const h = el.playerVideo.videoHeight || 9;
+      el.playerShell.style.setProperty("--ar", `${w} / ${h}`);
+      el.playerShell.classList.toggle("portrait", h > w);
+      if (isFinite(el.playerVideo.duration) && el.playerVideo.duration > 0) {
+        el.pcDuration.textContent = formatSec(el.playerVideo.duration);
+      }
+    });
+    el.playerVideo.addEventListener("play", () => {
+      state.playerPlaying = true;
+      el.playerShell.classList.add("playing");
+      el.playerStatusPill.hidden = false;
+      togglePlayIcons(true);
+    });
+    el.playerVideo.addEventListener("pause", () => {
+      state.playerPlaying = false;
+      el.playerShell.classList.remove("playing");
+      el.playerStatusPill.hidden = true;
+      togglePlayIcons(false);
+    });
+    el.playerVideo.addEventListener("ended", () => {
+      state.playerPlaying = false;
+      el.playerShell.classList.remove("playing");
+      el.playerStatusPill.hidden = true;
+      togglePlayIcons(false);
+      el.pcProgress.value = "100";
+    });
+    el.playerVideo.addEventListener("timeupdate", () => {
+      const d = el.playerVideo.duration;
+      if (!d || !isFinite(d)) return;
+      el.pcCurrentTime.textContent = formatSec(el.playerVideo.currentTime);
+      el.pcProgress.value = String((el.playerVideo.currentTime / d) * 100);
+    });
+    el.playerVideo.addEventListener("error", () => {
+      if (el.playerVideo.getAttribute("src")) {
+        showToast("Video failed to load. Please try again.");
+      }
+    });
+    el.playerVideo.addEventListener("click", togglePlayback);
+    el.playerVideo.addEventListener("dblclick", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (el.playerShell.requestFullscreen) {
+        el.playerShell.requestFullscreen().catch(() => {});
+      }
+    });
+
     el.pcProgress.addEventListener("input", () => {
+      const d = el.playerVideo.duration;
+      if (!d || !isFinite(d)) return;
       const pct = Number(el.pcProgress.value) / 100;
-      state.playerProgressSec = Math.floor(pct * state.playerDurationSec);
-      el.pcCurrentTime.textContent = formatSec(state.playerProgressSec);
+      const target = pct * d;
+      el.playerVideo.currentTime = target;
+      el.pcCurrentTime.textContent = formatSec(target);
     });
     el.pcMuteBtn.addEventListener("click", () => {
-      showToast("Simulated preview mode (no audio track)");
+      if (!el.playerVideo.getAttribute("src")) return;
+      el.playerVideo.muted = !el.playerVideo.muted;
+      el.pcMuteBtn.classList.toggle("muted", el.playerVideo.muted);
+      el.pcMuteBtn.setAttribute("aria-pressed", el.playerVideo.muted ? "true" : "false");
     });
 
     el.modalLikeBtn.addEventListener("click", () => {

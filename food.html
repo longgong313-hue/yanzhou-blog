@@ -179,7 +179,7 @@
     <section class="toolbar-section" aria-label="Feed controls">
       <div class="toolbar-left">
         <h2 class="section-heading" id="sectionHeading">All Stories</h2>
-        <span class="result-meta" id="resultMeta">10 videos</span>
+        <span class="result-meta" id="resultMeta">14 videos</span>
         <button type="button" class="clear-filter-btn" id="clearFilterBtn" hidden>View all</button>
       </div>
 
@@ -278,6 +278,7 @@
 
       <div class="player-shell" id="playerShell">
         <img id="modalCover" src="" alt="" class="player-poster" />
+        <video id="playerVideo" class="player-video" playsinline preload="metadata" hidden></video>
         <div class="player-scrim"></div>
 
         <button type="button" class="player-center-play" id="playerCenterPlay" aria-label="Play or pause">
@@ -285,7 +286,7 @@
           <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" hidden style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
         </button>
 
-        <div class="player-status-pill" id="playerStatusPill" hidden>Simulated preview playing</div>
+        <div class="player-status-pill" id="playerStatusPill" hidden>Now playing</div>
 
         <div class="player-controls">
           <button type="button" class="pc-btn" id="pcPlayBtn" aria-label="Play or pause">
@@ -432,10 +433,9 @@
             <label for="pubCategory">Category</label>
             <select id="pubCategory">
               <option value="animal">Animals</option>
-              <option value="funny">Comedy</option>
+              <option value="funny">Animation</option>
               <option value="tech">Tech</option>
               <option value="documentary">Documentaries</option>
-              <option value="travel">Travel</option>
               <option value="food">Food</option>
             </select>
           </div>
