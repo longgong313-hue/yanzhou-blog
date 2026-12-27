@@ -1859,10 +1859,15 @@ img {
 
 .player-shell.playing .player-center-play {
   opacity: 0;
+  pointer-events: none;
 }
 
-.player-shell.playing:hover .player-center-play {
-  opacity: 0.9;
+/* 仅桌面端（可悬停设备）播放时悬停显示中间按钮；触屏设备播放时保持隐藏 */
+@media (hover: hover) and (pointer: fine) {
+  .player-shell.playing:hover .player-center-play {
+    opacity: 0.9;
+    pointer-events: auto;
+  }
 }
 
 .player-status-pill {
