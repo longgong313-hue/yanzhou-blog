@@ -398,6 +398,10 @@ img {
   box-shadow: 0 6px 16px rgba(26, 32, 30, 0.18);
 }
 
+.auth-label-short {
+  display: none;
+}
+
 /* 用户登录态菜单 */
 .user-menu-wrap {
   position: relative;
@@ -966,6 +970,8 @@ img {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .quick-pills {
@@ -974,6 +980,9 @@ img {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .quick-pills::-webkit-scrollbar {
@@ -2426,8 +2435,36 @@ img {
 
 @media (max-width: 680px) {
   .header-inner {
-    padding: 0 14px;
+    padding: 0 12px;
     gap: 8px;
+  }
+
+  .header-left {
+    gap: 8px;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-name {
+    font-size: 1.02rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    gap: 6px;
   }
 
   .brand-sub,
@@ -2442,7 +2479,8 @@ img {
   }
 
   .icon-btn.search-toggle {
-    width: 38px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     justify-content: center;
   }
@@ -2458,8 +2496,8 @@ img {
   }
 
   .auth-btn {
-    padding: 0 13px;
-    font-size: 0.82rem;
+    padding: 0 11px;
+    font-size: 0.78rem;
   }
 
   .user-name {
@@ -2472,6 +2510,28 @@ img {
 
   .page-main {
     padding: 18px 14px 48px;
+  }
+
+  /* 手机端：筛选条横向滚动，避免撑宽页面导致整页被缩放 */
+  .toolbar-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .toolbar-right {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .quick-pills {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sort-select-wrap {
+    flex-shrink: 0;
   }
 
   .video-grid {
@@ -2489,5 +2549,46 @@ img {
 
   .field-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 窄屏手机：登录按钮改用短文案，避免顶栏拥挤 */
+@media (max-width: 480px) {
+  .auth-label-full {
+    display: none;
+  }
+
+  .auth-label-short {
+    display: inline;
+  }
+}
+
+/* 超窄屏（≤360px）：进一步压缩顶栏元素，避免重叠 */
+@media (max-width: 360px) {
+  .header-inner {
+    padding: 0 10px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .menu-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-name {
+    font-size: 0.92rem;
+  }
+
+  .icon-btn.search-toggle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .auth-btn {
+    padding: 0 9px;
+    font-size: 0.74rem;
   }
 }
