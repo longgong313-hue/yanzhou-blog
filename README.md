@@ -9,19 +9,26 @@
 
 ```
 index.html            首页（All Stories）
+series.html           多集视频的子页（series.html?series=<id>&ep=<n>）
 animals.html          分类页：Animals
 comedy.html           分类页：Animation
 tech.html             分类页：Tech
 documentaries.html    分类页：Documentaries
 food.html             分类页：Food
-styles.css / app.js   样式与前端逻辑（播放器、收藏、评论、登录演示等）
-data.js               分类与文章数据（标题、视频、封面、时长、正文等）
-assets/videos/        站内自托管视频（720p H.264/AAC MP4）
+styles.css / app.js   样式与前端逻辑（播放器、剧集导航、收藏、评论、登录演示等）
+data.js               分类与文章数据（标题、视频、封面、时长、正文、series 字段等）
+assets/videos/        站内自托管视频（720p H.264/AAC MP4，共 130 集）
 assets/covers/        视频封面图
 cloudflare/           Cloudflare 部署配置
   worker.js           对 /assets/videos/* 返回 206 分段响应（视频拖动、Safari 兼容）
   wrangler.jsonc      Worker 与静态资源配置
 ```
+
+## 多集视频（series）怎么工作
+
+- 同一个视频切成多集时，每条数据加三个字段：`series`（剧集 id）、`seriesTitle`（剧集名）、`episode`（第几集，从 1 开始）。
+- 首页和分类页只显示每个 series 的第 1 集（卡片上有“N episodes · Ep 1”角标）。
+- 打开第 1 集后，播放器下方有 **Next episode →** 按钮，点击跳到子页 `series.html?series=<id>&ep=2`，在子页里可以连续看后面的集数（子页列出该系列全部集数，可点播、可上一集/下一集）。
 
 ## 添加或修改视频
 
@@ -39,7 +46,15 @@ cloudflare/           Cloudflare 部署配置
    ffmpeg -ss 10 -i "assets/videos/my-clip.mp4" -frames:v 1 -vf "scale='min(960,iw)':-2" -q:v 3 "assets/covers/my-clip.jpg"
    ```
 
-3. 在 `data.js` 的 `INITIAL_POSTS` 中新增或修改条目（`id` 唯一，`category` 取 `animal` / `funny` / `tech` / `documentary` / `food`，`duration` 用 `MM:SS` 且与视频实际时长一致）。
+3. 在 `data.js` 的 `INITIAL_POSTS` 中新增或修改条目（`id` 唯一，`category` 取 `animal` / `funny` / `tech` / `documentary` / `food`，`duration` 用 `MM:SS` 且与视频实际时长一致）。多集视频再补上 `series` / `seriesTitle` / `episode`，例如：
+
+   ```js
+   { id: "post-my-clip-ep1", title: "My Clip — Part 1", category: "food", duration: "01:05",
+     date: "2026-12-28", views: 0, likes: 0, author: "YanZhou", featured: false,
+     series: "my-clip", seriesTitle: "My Clip", episode: 1,
+     video: "assets/videos/my-clip-part1.mp4", cover: "assets/covers/my-clip-part1.jpg",
+     summary: "…", article: ["…"], tags: ["…"], comments: [] }
+   ```
 
 ## 部署
 

@@ -24,6 +24,9 @@
 
   const PAGE_CATEGORY = document.body.dataset.pageCategory || null;
   const IS_SUBPAGE = Boolean(PAGE_CATEGORY);
+  // Dedicated series page (series.html?series=<id>&ep=<n>) for multi-part videos
+  const PAGE_SERIES = document.body.dataset.pageSeries === "true";
+  const SERIES_PAGE = "series.html";
 
   const LOCK_ICON = `<span class="lock-badge" title="Sign in to open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>`;
 
@@ -117,6 +120,7 @@
       "modalViews",
       "modalTitle",
       "modalAuthor",
+      "modalSeriesNav",
       "modalLikeBtn",
       "modalLikeCount",
       "modalFavBtn",
@@ -194,6 +198,37 @@
   // Utility helpers
   function getCategory(catId) {
     return CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+  }
+
+  // ===========================
+  // Multi-part (series) helpers
+  // ===========================
+  function getSeriesEpisodes(seriesId) {
+    if (!seriesId) return [];
+    return state.posts
+      .filter((p) => p.series === seriesId)
+      .sort((a, b) => (a.episode || 1) - (b.episode || 1));
+  }
+
+  // Listings (home + category pages) show single videos and only episode 1 of each series
+  function getListingPosts() {
+    return state.posts.filter((p) => !p.series || (p.episode || 1) === 1);
+  }
+
+  function getSeriesPageUrl(seriesId, ep) {
+    const base = `${SERIES_PAGE}?series=${encodeURIComponent(seriesId)}`;
+    return ep ? `${base}&ep=${encodeURIComponent(ep)}` : base;
+  }
+
+  function getSeriesIdFromUrl() {
+    return new URLSearchParams(window.location.search).get("series") || "";
+  }
+
+  function getEpisodeParamFromUrl() {
+    const raw = new URLSearchParams(window.location.search).get("ep");
+    if (raw === null || raw === "") return null;
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) ? n : null;
   }
 
   function formatViews(num) {
@@ -279,8 +314,9 @@
   }
 
   function countPostsInCategory(catId) {
-    if (catId === "all") return state.posts.length;
-    return state.posts.filter((p) => p.category === catId).length;
+    const listing = getListingPosts();
+    if (catId === "all") return listing.length;
+    return listing.filter((p) => p.category === catId).length;
   }
 
   function renderCategoryDrawer() {
@@ -387,7 +423,8 @@
   // Filtering, sorting & render
   // ===========================
   function getFilteredPosts() {
-    let list = [...state.posts];
+    // Saved list keeps every saved episode; regular listings show only episode 1 of a series
+    let list = state.favoritesOnly ? [...state.posts] : [...getListingPosts()];
 
     if (state.favoritesOnly) {
       list = list.filter((p) => state.favorites.includes(p.id));
@@ -401,6 +438,7 @@
         const cat = getCategory(p.category);
         const haystack = [
           p.title,
+          p.seriesTitle || "",
           p.summary,
           p.author,
           cat.name,
@@ -457,6 +495,85 @@
     if (addBtn) {
       addBtn.addEventListener("click", openPublishModal);
     }
+  }
+
+  // ===========================
+  // Series page (multi-part videos)
+  // ===========================
+  function renderSeriesHero(eps) {
+    if (!PAGE_SERIES) return;
+    if (!eps.length) {
+      el.subpageHero.hidden = true;
+      el.subpageHero.innerHTML = "";
+      return;
+    }
+    const first = eps[0];
+    const cat = getCategory(first.category);
+    const title = first.seriesTitle || first.title;
+    el.subpageHero.hidden = false;
+    el.subpageHero.innerHTML = `
+      <div class="subpage-hero-left">
+        <div class="subpage-breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <a href="${escapeHTML(cat.page || "index.html")}">${escapeHTML(cat.name)}</a>
+          <span>/</span>
+          <span>Series</span>
+        </div>
+        <div class="subpage-title-row">
+          <span class="subpage-icon" aria-hidden="true">${CATEGORY_ICONS[cat.icon]}</span>
+          <h1 class="subpage-title">${escapeHTML(title)}</h1>
+        </div>
+        <p class="subpage-desc">${eps.length} episodes · ${escapeHTML(cat.name)} · about ${escapeHTML(first.duration)} each</p>
+      </div>
+      <div class="subpage-hero-actions">
+        <a href="index.html" class="secondary-btn">← Back to Home</a>
+        <button type="button" class="primary-btn" id="seriesPlayBtn">▶ Play Episode 1</button>
+      </div>
+    `;
+
+    const playBtn = document.getElementById("seriesPlayBtn");
+    if (playBtn) {
+      playBtn.addEventListener("click", () => openVideoModal(first.id, { autoplay: true }));
+    }
+  }
+
+  function renderSeriesView() {
+    renderCategoryDrawer();
+    renderQuickPills();
+
+    const toolbar = document.querySelector(".toolbar-section");
+    const gridSection = document.querySelector(".grid-section");
+    el.memberGate.hidden = true;
+    if (toolbar) toolbar.hidden = false;
+    if (gridSection) gridSection.hidden = false;
+    el.heroSection.hidden = true;
+    el.heroSection.innerHTML = "";
+    el.activeSearchBar.hidden = true;
+    el.activeFavBar.hidden = true;
+    el.clearFilterBtn.hidden = true;
+
+    const eps = getSeriesEpisodes(getSeriesIdFromUrl());
+    renderSeriesHero(eps);
+
+    if (!eps.length) {
+      el.videoGrid.innerHTML = "";
+      el.emptyState.hidden = false;
+      el.emptyTitle.textContent = "Series not found";
+      el.emptyDesc.textContent = "This series link may be out of date. Head back to the home page to browse all videos.";
+      el.sectionHeading.textContent = "Series";
+      el.resultMeta.textContent = "0 episodes";
+      el.headerCatBadge.classList.remove("visible");
+      return;
+    }
+
+    const cat = getCategory(eps[0].category);
+    el.headerCatBadge.textContent = cat.shortName;
+    el.headerCatBadge.classList.add("visible");
+    el.sectionHeading.textContent = "All Episodes";
+    el.resultMeta.textContent = `${eps.length} episodes`;
+    el.emptyState.hidden = true;
+    renderGrid(eps);
   }
 
   function renderHero(filteredList) {
@@ -541,6 +658,10 @@
         const cat = getCategory(post.category);
         const isFav = state.favorites.includes(post.id);
         const likeCount = getPostLikeCount(post);
+        const epCount = post.series ? getSeriesEpisodes(post.series).length : 0;
+        const seriesBadge = epCount > 1
+          ? `<span class="series-badge">${epCount} episodes${post.episode ? ` · Ep ${post.episode}` : ""}</span>`
+          : "";
         return `
           <article class="video-card" data-post-id="${post.id}">
             <div class="card-thumb">
@@ -550,6 +671,7 @@
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                 </span>
               </div>
+              ${seriesBadge}
               <span class="duration-badge">${escapeHTML(post.duration)}</span>
               <button
                 type="button"
@@ -634,6 +756,11 @@
   }
 
   function renderAll() {
+    if (PAGE_SERIES) {
+      renderSeriesView();
+      return;
+    }
+
     renderCategoryDrawer();
     renderQuickPills();
 
@@ -740,7 +867,8 @@
   // ===========================
   // Video detail modal & player
   // ===========================
-  function openVideoModal(postId) {
+  function openVideoModal(postId, options) {
+    const opts = options || {};
     const post = state.posts.find((p) => p.id === postId);
     if (!post) return;
 
@@ -794,6 +922,7 @@
       .join("");
 
     updateModalActionButtons(post.id);
+    renderSeriesNav(post);
     renderComments(post);
 
     el.commentTip.textContent = state.currentUser
@@ -802,13 +931,90 @@
 
     el.videoModal.hidden = false;
     document.body.classList.add("modal-open");
+
+    // Keep the URL shareable while browsing episodes on the series page
+    if (PAGE_SERIES && post.series) {
+      const url = getSeriesPageUrl(post.series, post.episode || 1);
+      if (window.location.search !== url.slice(url.indexOf("?"))) {
+        window.history.replaceState(null, "", url);
+      }
+    }
+
+    if (opts.autoplay && hasVideo) {
+      const p = el.playerVideo.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          // Autoplay with sound may be blocked by the browser; the poster stays visible.
+        });
+      }
+    }
   }
 
   function closeVideoModal() {
+    const post = state.posts.find((p) => p.id === state.activePostId);
     stopPlayback();
     state.activePostId = null;
     el.videoModal.hidden = true;
+    if (PAGE_SERIES && post && post.series) {
+      window.history.replaceState(null, "", getSeriesPageUrl(post.series));
+    }
     syncBodyModalLock();
+  }
+
+  // ===========================
+  // Series navigation inside the video modal
+  // ===========================
+  function renderSeriesNav(post) {
+    const nav = el.modalSeriesNav;
+    if (!nav) return;
+    if (!post.series) {
+      nav.hidden = true;
+      nav.innerHTML = "";
+      return;
+    }
+
+    const eps = getSeriesEpisodes(post.series);
+    const idx = eps.findIndex((p) => p.id === post.id);
+    if (idx === -1) {
+      nav.hidden = true;
+      nav.innerHTML = "";
+      return;
+    }
+    const prev = eps[idx - 1] || null;
+    const next = eps[idx + 1] || null;
+
+    nav.hidden = false;
+    nav.innerHTML = `
+      <div class="series-nav-info">
+        <span class="series-nav-eyebrow">SERIES</span>
+        <div class="series-nav-text">
+          <a class="series-nav-title" href="${escapeHTML(getSeriesPageUrl(post.series))}">${escapeHTML(post.seriesTitle || "Series")}</a>
+          <span class="series-nav-ep">Episode ${idx + 1} of ${eps.length}</span>
+        </div>
+      </div>
+      <div class="series-nav-actions">
+        ${prev ? `<button type="button" class="secondary-btn small" data-series-prev>← Previous</button>` : ""}
+        ${next
+          ? `<button type="button" class="primary-btn small" data-series-next>Next episode →</button>`
+          : `<span class="series-nav-end">You've reached the last episode</span>`}
+      </div>
+    `;
+
+    const prevBtn = nav.querySelector("[data-series-prev]");
+    const nextBtn = nav.querySelector("[data-series-next]");
+    if (prevBtn) prevBtn.addEventListener("click", () => goToEpisode(prev));
+    if (nextBtn) nextBtn.addEventListener("click", () => goToEpisode(next));
+  }
+
+  function goToEpisode(ep) {
+    if (!ep) return;
+    if (PAGE_SERIES) {
+      // Already on the series sub-page: switch the player to the next episode in place
+      openVideoModal(ep.id, { autoplay: true });
+    } else {
+      // From the home / category listing: jump to the series sub-page to keep watching
+      window.location.href = getSeriesPageUrl(ep.series, ep.episode || 1);
+    }
   }
 
   function updateModalActionButtons(postId) {
@@ -1242,7 +1448,7 @@
     el.drawerBackdrop.addEventListener("click", closeDrawer);
 
     el.brandHome.addEventListener("click", (e) => {
-      if (IS_SUBPAGE) {
+      if (IS_SUBPAGE || PAGE_SERIES) {
         return; // Allow normal navigation back to index.html
       }
       e.preventDefault();
@@ -1297,6 +1503,10 @@
       renderAll();
     });
     el.emptyResetBtn.addEventListener("click", () => {
+      if (PAGE_SERIES) {
+        window.location.href = "index.html";
+        return;
+      }
       state.favoritesOnly = false;
       clearSearch();
       closeSearchBarIfEmpty();
@@ -1416,8 +1626,15 @@
       if (state.activePostId) toggleFavorite(state.activePostId);
     });
     el.modalShareBtn.addEventListener("click", () => {
+      const post = state.posts.find((p) => p.id === state.activePostId);
+      let shareUrl = window.location.href;
+      if (post && post.series) {
+        shareUrl = PAGE_SERIES
+          ? window.location.href
+          : new URL(getSeriesPageUrl(post.series, post.episode || 1), window.location.href).href;
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(window.location.href).catch(() => {});
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
       }
       showToast("Link copied to clipboard!");
     });
@@ -1474,6 +1691,16 @@
     renderFooterLinks();
     renderAll();
     bindEvents();
+
+    // series.html?series=<id>&ep=<n>: jump straight into that episode
+    if (PAGE_SERIES) {
+      const eps = getSeriesEpisodes(getSeriesIdFromUrl());
+      const epParam = getEpisodeParamFromUrl();
+      if (eps.length && epParam !== null) {
+        const target = eps.find((p) => (p.episode || 1) === epParam) || eps[0];
+        openVideoModal(target.id, { autoplay: true });
+      }
+    }
   }
 
   if (document.readyState === "loading") {
