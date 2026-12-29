@@ -631,7 +631,136 @@
     });
   }
 
+  function buildVideoCardHTML(post) {
+    const cat = getCategory(post.category);
+    const isFav = state.favorites.includes(post.id);
+    const likeCount = getPostLikeCount(post);
+    const epCount = post.series ? getSeriesEpisodes(post.series).length : 0;
+    const seriesBadge = epCount > 1
+      ? `<span class="series-badge">${epCount} episodes${post.episode ? ` · Ep ${post.episode}` : ""}</span>`
+      : "";
+    return `
+      <article class="video-card" data-post-id="${post.id}">
+        <div class="card-thumb">
+          <img src="${escapeHTML(post.cover)}" alt="${escapeHTML(post.title)}" loading="lazy" />
+          <div class="card-play-overlay">
+            <span class="play-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          </div>
+          ${seriesBadge}
+          <span class="duration-badge">${escapeHTML(post.duration)}</span>
+          <button
+            type="button"
+            class="card-fav-btn ${isFav ? "saved" : ""}"
+            data-fav-toggle="${post.id}"
+            aria-label="${isFav ? "Remove bookmark" : "Save video"}"
+            title="${isFav ? "Saved" : "Save"}"
+          >
+            <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <span class="category-chip">${escapeHTML(cat.name)}</span>
+            <span class="card-date">${escapeHTML(post.date)}</span>
+          </div>
+          <h3 class="card-title">${escapeHTML(post.title)}</h3>
+          <p class="card-summary">${escapeHTML(post.summary)}</p>
+          <div class="card-stats">
+            <span>${escapeHTML(post.author)}</span>
+            <span class="stat-group">
+              <span class="stat-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                ${formatViews(post.views)}
+              </span>
+              <span class="stat-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                ${formatViews(likeCount)}
+              </span>
+            </span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function bindVideoCards(container) {
+    container.querySelectorAll(".video-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-fav-toggle]")) return;
+        openVideoModal(card.dataset.postId);
+      });
+    });
+
+    container.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFavorite(btn.dataset.favToggle);
+      });
+    });
+  }
+
+  // Home page with no search / category / saved filter: show one section per category
+  function isGroupedHome() {
+    return (
+      !IS_SUBPAGE &&
+      !PAGE_SERIES &&
+      state.activeCategory === "all" &&
+      !state.favoritesOnly &&
+      !state.searchQuery.trim()
+    );
+  }
+
+  function renderCategorySections(filteredList) {
+    if (!filteredList.length) {
+      renderGrid(filteredList);
+      return;
+    }
+
+    const showingHero = !el.heroSection.hidden;
+    const heroId = showingHero ? (state.posts.find((p) => p.featured) || filteredList[0])?.id : null;
+
+    const sections = CATEGORIES.filter((cat) => cat.id !== "all")
+      .map((cat) => {
+        const posts = filteredList.filter((p) => p.category === cat.id && p.id !== heroId);
+        if (!posts.length) return "";
+        const count = posts.length;
+        return `
+          <section class="category-block" data-category-block="${cat.id}" aria-labelledby="catBlockTitle-${cat.id}">
+            <div class="category-block-head">
+              <div class="category-block-title-wrap">
+                <span class="category-block-icon" aria-hidden="true">${CATEGORY_ICONS[cat.icon]}</span>
+                <div class="category-block-heading">
+                  <h3 class="category-block-title" id="catBlockTitle-${cat.id}">
+                    ${escapeHTML(cat.name)}
+                    <span class="category-block-count">${count} ${count === 1 ? "video" : "videos"}</span>
+                  </h3>
+                  <p class="category-block-desc">${escapeHTML(cat.description)}</p>
+                </div>
+              </div>
+              <button type="button" class="category-block-link" data-cat-link="${cat.id}">View all →</button>
+            </div>
+            <div class="video-grid">
+              ${posts.map(buildVideoCardHTML).join("")}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+
+    el.emptyState.hidden = true;
+    el.videoGrid.classList.add("grouped");
+    el.videoGrid.innerHTML = sections;
+    bindVideoCards(el.videoGrid);
+
+    el.videoGrid.querySelectorAll("[data-cat-link]").forEach((btn) => {
+      btn.addEventListener("click", () => navigateToCategory(btn.dataset.catLink));
+    });
+  }
+
   function renderGrid(filteredList) {
+    el.videoGrid.classList.remove("grouped");
     const showingHero = !el.heroSection.hidden;
     const heroId = showingHero
       ? (state.posts.find((p) => p.featured) || filteredList[0])?.id
@@ -653,79 +782,26 @@
     }
 
     el.emptyState.hidden = true;
-    el.videoGrid.innerHTML = cards
-      .map((post) => {
-        const cat = getCategory(post.category);
-        const isFav = state.favorites.includes(post.id);
-        const likeCount = getPostLikeCount(post);
-        const epCount = post.series ? getSeriesEpisodes(post.series).length : 0;
-        const seriesBadge = epCount > 1
-          ? `<span class="series-badge">${epCount} episodes${post.episode ? ` · Ep ${post.episode}` : ""}</span>`
-          : "";
-        return `
-          <article class="video-card" data-post-id="${post.id}">
-            <div class="card-thumb">
-              <img src="${escapeHTML(post.cover)}" alt="${escapeHTML(post.title)}" loading="lazy" />
-              <div class="card-play-overlay">
-                <span class="play-circle" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                </span>
-              </div>
-              ${seriesBadge}
-              <span class="duration-badge">${escapeHTML(post.duration)}</span>
-              <button
-                type="button"
-                class="card-fav-btn ${isFav ? "saved" : ""}"
-                data-fav-toggle="${post.id}"
-                aria-label="${isFav ? "Remove bookmark" : "Save video"}"
-                title="${isFav ? "Saved" : "Save"}"
-              >
-                <svg viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-top-row">
-                <span class="category-chip">${escapeHTML(cat.name)}</span>
-                <span class="card-date">${escapeHTML(post.date)}</span>
-              </div>
-              <h3 class="card-title">${escapeHTML(post.title)}</h3>
-              <p class="card-summary">${escapeHTML(post.summary)}</p>
-              <div class="card-stats">
-                <span>${escapeHTML(post.author)}</span>
-                <span class="stat-group">
-                  <span class="stat-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    ${formatViews(post.views)}
-                  </span>
-                  <span class="stat-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                    ${formatViews(likeCount)}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    el.videoGrid.querySelectorAll(".video-card").forEach((card) => {
-      card.addEventListener("click", (e) => {
-        if (e.target.closest("[data-fav-toggle]")) return;
-        openVideoModal(card.dataset.postId);
-      });
-    });
-
-    el.videoGrid.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleFavorite(btn.dataset.favToggle);
-      });
-    });
+    el.videoGrid.innerHTML = cards.map(buildVideoCardHTML).join("");
+    bindVideoCards(el.videoGrid);
   }
 
   function renderHeaderStatus(filteredList) {
     const cat = getCategory(state.activeCategory);
+
+    if (isGroupedHome()) {
+      const catCount = new Set(filteredList.map((p) => p.category)).size;
+      const label = filteredList.length === 1 ? "video" : "videos";
+      el.headerCatBadge.classList.remove("visible");
+      el.sectionHeading.textContent = "Browse by Category";
+      el.resultMeta.textContent = `${filteredList.length} ${label} in ${catCount} categories`;
+      el.clearFilterBtn.hidden = true;
+      el.activeSearchBar.hidden = true;
+      el.activeFavBar.hidden = true;
+      el.favCountBadge.textContent = String(state.favorites.length);
+      return;
+    }
+
     if (state.favoritesOnly) {
       el.headerCatBadge.textContent = "Saved";
       el.headerCatBadge.classList.add("visible");
@@ -792,7 +868,11 @@
     renderSubpageHero();
     renderHero(filtered);
     renderHeaderStatus(filtered);
-    renderGrid(filtered);
+    if (isGroupedHome()) {
+      renderCategorySections(filtered);
+    } else {
+      renderGrid(filtered);
+    }
   }
 
   // ===========================

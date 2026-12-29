@@ -8,7 +8,7 @@
 ## 目录结构
 
 ```
-index.html            首页（All Stories）
+index.html            首页（按分类分区：Animals / Animation / Tech / Documentaries / Food）
 series.html           多集视频的子页（series.html?series=<id>&ep=<n>）
 animals.html          分类页：Animals
 comedy.html           分类页：Animation
@@ -56,6 +56,13 @@ cloudflare/           Cloudflare 部署配置
      summary: "…", article: ["…"], tags: ["…"], comments: [] }
    ```
 
+## 首页分区
+
+- 首页默认按分类分区展示：顶部 Featured 大图下面，Animals → Animation → Tech → Documentaries → Food 各占一个区块，每块有图标、分类名、视频数量、简介和 **View all →**（未登录点它会先弹登录框，登录后跳到对应分类页）。
+- 每个区块内的排序跟随右上角下拉（Latest / Most Viewed / Most Liked）。
+- 系列视频仍只显示第 1 集，带“N episodes · Ep 1”角标。
+- 输入搜索词或切到收藏时，自动回到原来的混合网格；清空后恢复分区。
+
 ## 部署
 
 ```bash
@@ -70,4 +77,5 @@ npx wrangler deploy
 ## 说明
 
 - 站点里的“登录 / 注册 / 评论 / 发布”是浏览器 localStorage 演示逻辑，数据不会跨设备同步。
+- 需要“输入邮箱和密码 → 后台发邮箱验证码 → 填对验证码才登录”的完整版本在另一个项目 `yanzhou-blog-cloud`（Node 后端，GitHub `longgong313-hue/yanzhou-blog` 的 `cloud` 分支），线上地址：https://wbapp-8siknhvwwrnq7iy0h31rsc.app.workbuddy.cc/?sharecode=CQEKM72EQS 。本静态站只同步了界面（首页分区等），登录仍是演示逻辑。
 - 视频素材来自公开视频平台的二次整理，仅供个人非商业展示。
