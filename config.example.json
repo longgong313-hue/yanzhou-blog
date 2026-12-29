@@ -1,0 +1,14 @@
+{
+  "smtp": {
+    "host": "",
+    "port": 465,
+    "secure": true,
+    "user": "",
+    "pass": "",
+    "from": "YanZhou Blog <no-reply@example.com>"
+  },
+  "siteName": "YanZhou Blog",
+  "devMode": false,
+  "cookieSecure": "auto",
+  "assetsBase": "https://yanzhou-blog.longgong313.workers.dev"
+}

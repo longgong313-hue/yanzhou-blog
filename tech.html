@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech · YanZhou Blog</title>
+  <meta name="description" content="Chips, clean energy, and the engineering shaping tomorrow on YanZhou Blog." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body data-page-category="tech">
+  <!-- Top header: left hamburger (slides down categories) + YanZhou Blog; right Site Notice + Search + Sign Up / Log In -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-expanded="false"
+          aria-controls="categoryDrawer"
+          aria-label="Toggle category menu"
+        >
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+        </button>
+
+        <a href="index.html" class="brand" id="brandHome" aria-label="Back to YanZhou Blog home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="28" height="28" rx="8" fill="#1F2421" />
+              <path d="M7.5 20.5C11.5 22.8 20.5 22.8 24.5 20.5L22.2 23.6C19.6 24.7 12.4 24.7 9.8 23.6L7.5 20.5Z" fill="#F4F1EA" />
+              <path d="M16 7.5V19.2" stroke="#F4F1EA" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M16.8 8.8C20.8 10.6 22.6 13.8 22.2 17.8L16.8 17.2V8.8Z" fill="#C45C46" />
+              <circle cx="11.2" cy="11.5" r="1.4" fill="#E8DCC6" opacity="0.85" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">YanZhou Blog</span>
+            <span class="brand-sub">VIDEO JOURNAL</span>
+          </span>
+        </a>
+
+        <span class="current-cat-badge" id="headerCatBadge" aria-live="polite">All</span>
+      </div>
+
+      <div class="header-right">
+        <!-- Expandable search -->
+        <div class="search-wrap" id="searchWrap">
+          <button
+            type="button"
+            class="icon-btn search-toggle"
+            id="searchToggle"
+            aria-label="Search"
+            aria-expanded="false"
+            aria-controls="searchForm"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20L16.2 16.2" />
+            </svg>
+            <span class="btn-label">Search</span>
+          </button>
+
+          <form class="search-form" id="searchForm" role="search">
+            <svg class="search-form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20L16.2 16.2" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search videos, titles, tags…"
+              autocomplete="off"
+              aria-label="Search blog videos"
+            />
+            <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>×</button>
+          </form>
+        </div>
+
+        <!-- Sign Up / Log In button (switches to user menu when signed in) -->
+        <button type="button" class="auth-btn" id="authTrigger">
+          <span class="auth-label-full">Sign Up / Log In</span>
+          <span class="auth-label-short">Log In</span>
+        </button>
+
+        <div class="user-menu-wrap" id="userMenuWrap" hidden>
+          <button
+            type="button"
+            class="user-pill"
+            id="userPill"
+            aria-expanded="false"
+            aria-controls="userDropdown"
+          >
+            <span class="user-avatar" id="userAvatar">Y</span>
+            <span class="user-name" id="userName">Guest</span>
+            <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" />
+            </svg>
+          </button>
+          <div class="user-dropdown" id="userDropdown" hidden>
+            <div class="user-dropdown-head">
+              <div class="ud-name" id="udName">Username</div>
+              <div class="ud-email" id="udEmail">user@yanzhou.blog</div>
+            </div>
+            <button type="button" class="ud-item" id="openPublishBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Publish Story</span>
+            </button>
+            <button type="button" class="ud-item" id="filterFavoritesBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span>Saved Videos</span>
+              <span class="ud-count" id="favCountBadge">0</span>
+            </button>
+            <div class="ud-divider"></div>
+            <button type="button" class="ud-item danger" id="logoutBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-down category drawer triggered by top-left menu button -->
+    <nav class="category-drawer" id="categoryDrawer" aria-label="Video categories" aria-hidden="true">
+      <div class="drawer-inner">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <span class="drawer-eyebrow">INDEX</span>
+            <h2 class="drawer-title">Browse by Category</h2>
+          </div>
+          <p class="drawer-hint">Select a category to filter, or press <kbd>Esc</kbd> to close</p>
+        </div>
+
+        <ul class="drawer-list" id="drawerCategoryList">
+          <!-- Populated dynamically by JS -->
+        </ul>
+
+        <div class="drawer-footer">
+          <span class="drawer-note">YanZhou Blog · Quiet stories, curious tech &amp; everyday joy</span>
+          <button type="button" class="drawer-close-link" id="drawerCloseBtn">Close menu ↑</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Backdrop shown behind open category drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <main id="top" class="page-main">
+    <!-- Members-only gate (used on category sub-pages when logged out) -->
+    <section class="member-gate" id="memberGate" hidden aria-label="Members only">
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="gate-eyebrow">MEMBERS ONLY</div>
+      <h1 id="gateTitle">Sign in to explore this category</h1>
+      <p id="gateDesc">Create a free account or log in to unlock dedicated category pages and watch all videos inside.</p>
+      <div class="gate-actions">
+        <button type="button" class="primary-btn" id="gateAuthBtn">Sign Up / Log In</button>
+        <a href="index.html" class="secondary-btn">← Back to Home</a>
+      </div>
+    </section>
+
+    <!-- Category sub-page hero (populated on sub-pages when signed in) -->
+    <section class="subpage-hero" id="subpageHero" hidden aria-label="Category header">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- Featured hero showcase -->
+    <section class="hero-section" id="heroSection" aria-label="Featured pick">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- Toolbar with status, quick pills & sort -->
+    <section class="toolbar-section" aria-label="Feed controls">
+      <div class="toolbar-left">
+        <h2 class="section-heading" id="sectionHeading">All Stories</h2>
+        <span class="result-meta" id="resultMeta">26 videos</span>
+        <button type="button" class="clear-filter-btn" id="clearFilterBtn" hidden>View all</button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="quick-pills" id="quickPills" role="tablist" aria-label="Quick category filter">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <label class="sort-select-wrap">
+          <span class="sr-only">Sort by</span>
+          <select id="sortSelect" class="sort-select" aria-label="Sort by">
+            <option value="latest">Latest</option>
+            <option value="popular">Most Viewed</option>
+            <option value="likes">Most Liked</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Active search banner -->
+    <div class="active-search-bar" id="activeSearchBar" hidden>
+      <span>Showing results for “<strong id="searchKeywordDisplay"></strong>”</span>
+      <button type="button" id="resetSearchBtn">Clear search</button>
+    </div>
+
+    <!-- Saved favorites banner -->
+    <div class="active-search-bar fav-bar" id="activeFavBar" hidden>
+      <span>Viewing <strong>Saved Videos</strong></span>
+      <button type="button" id="exitFavBtn">Back to all stories</button>
+    </div>
+
+    <!-- Video card grid -->
+    <section class="grid-section" aria-label="Video feed">
+      <div class="video-grid" id="videoGrid">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">Y</div>
+        <h3 id="emptyTitle">No matching stories found</h3>
+        <p id="emptyDesc">Try another keyword, or return to browse all categories.</p>
+        <button type="button" class="primary-btn" id="emptyResetBtn">Show all stories</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top-row">
+        <div class="footer-brand">
+          <span class="footer-logo">YanZhou Blog</span>
+          <p>A calm corner on the web for heartwarming animals, easy laughs, thoughtful tech, and slow-crafted documentaries.</p>
+        </div>
+        <div class="footer-links" id="footerCategoryLinks">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <div class="footer-social-row" aria-label="Follow YanZhou Blog">
+        <a class="social-circle" href="https://www.facebook.com/61595593149246" target="_blank" rel="noopener noreferrer" aria-label="Facebook: Long Gong" title="Facebook: Long Gong">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.4V13h2.7v8h3.4z"/></svg>
+        </a>
+        <a class="social-circle" href="https://www.instagram.com/longgong313" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @longgong313" title="Instagram: @longgong313">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a class="social-circle" href="https://www.threads.com/@longgong313" target="_blank" rel="noopener noreferrer" aria-label="Threads: @longgong313" title="Threads: @longgong313">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 11.4c-.3-4.6-3.1-7.4-7.1-7.4-4.5 0-7.6 3.3-7.6 8s3.1 8 7.8 8c3.2 0 5.4-1.3 6.7-3.4"/><path d="M9.4 10.6c.5-.8 1.5-1.3 2.8-1.3 2 0 3.2 1.2 3.2 3.1 0 2.3-1.5 3.8-3.6 3.8-1.6 0-2.8-.9-2.8-2.2 0-1.4 1.2-2.2 3.2-2.2 1.8 0 3.7.7 5.2 2.2 1.2 1.2 1.8 2.4 1.8 3.6"/></svg>
+        </a>
+        <a class="social-circle" href="https://www.pinterest.com/longgong313" target="_blank" rel="noopener noreferrer" aria-label="Pinterest: longgong313" title="Pinterest: longgong313">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.2 3C7.2 3 4.5 6.4 4.5 9.8c0 1.7.9 3.2 2.3 3.8.2.1.4 0 .4-.2l.3-1.2c.1-.2 0-.3-.1-.4-.5-.6-.8-1.3-.8-2.2 0-2.4 1.9-4.6 5.1-4.6 2.8 0 4.6 1.8 4.6 4.2 0 2.9-1.5 5-3.5 5-1.1 0-1.9-.9-1.6-2 .3-1.3.9-2.7.9-3.6 0-.8-.4-1.5-1.3-1.5-1 0-1.9 1.1-1.9 2.5 0 .9.3 1.5.3 1.5l-1.2 5c-.3 1.2-.1 2.7 0 3.2 0 .1.2.2.2.1.1-.1 1.4-1.7 1.8-3.2l.7-2.6c.4.7 1.5 1.3 2.7 1.3 3.5 0 6.1-3.1 6.1-7.1C19.5 6.1 16.4 3 12.2 3z"/></svg>
+        </a>
+        <a class="social-circle" href="https://bsky.app/profile/longgong313.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Bluesky: @longgong313.bsky.social" title="Bluesky: @longgong313.bsky.social">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 5.2C8.6 6.9 11 10.4 12 12.4c1-2 3.4-5.5 5.7-7.2 1.6-1.2 4.2-2.2 4.2.8 0 .6-.3 4.9-.5 5.6-.7 2.4-3.1 3-5.3 2.6 3.8.6 4.7 2.8 2.6 4.9-3.8 3.9-5.5-1-6-2.2-.1-.3-.2-.4-.2-.4h-.1s-.1.1-.2.4c-.5 1.2-2.2 6.1-6 2.2-2.1-2.1-1.2-4.3 2.6-4.9-2.2.4-4.6-.2-5.3-2.6-.2-.7-.5-5-.5-5.6 0-3 2.6-2 4.2-.8z"/></svg>
+        </a>
+        <a class="social-circle" href="https://x.com/longgong313" target="_blank" rel="noopener noreferrer" aria-label="X: @longgong313" title="X: @longgong313">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-legal-links">
+        <span class="footer-copy">© 2026 YanZhou Blog</span>
+        <button type="button" class="footer-legal-btn" data-policy="privacy">Privacy Policy</button>
+        <button type="button" class="footer-legal-btn" data-policy="terms">Terms of Service</button>
+        <button type="button" class="footer-legal-btn" data-policy="cookies">Cookie Policy</button>
+        <a href="mailto:longgong313@gmail.com" class="footer-legal-btn footer-email">longgong313@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Video / Story detail modal -->
+  <div class="modal-overlay" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card video-modal-card">
+      <button type="button" class="modal-close" id="videoModalClose" aria-label="Close dialog">×</button>
+
+      <div class="player-shell" id="playerShell">
+        <img id="modalCover" src="" alt="" class="player-poster" />
+        <video id="playerVideo" class="player-video" playsinline preload="metadata" hidden></video>
+        <div class="player-scrim"></div>
+
+        <button type="button" class="player-center-play" id="playerCenterPlay" aria-label="Play or pause">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" hidden style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+
+        <div class="player-status-pill" id="playerStatusPill" hidden>Now playing</div>
+
+        <div class="player-controls">
+          <button type="button" class="pc-btn" id="pcPlayBtn" aria-label="Play or pause">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" hidden style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <span class="pc-time" id="pcCurrentTime">00:00</span>
+          <input type="range" class="pc-progress" id="pcProgress" min="0" max="100" value="0" aria-label="Playback progress" />
+          <span class="pc-time" id="pcDuration">03:45</span>
+          <button type="button" class="pc-btn" id="pcMuteBtn" aria-label="Mute toggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-series-nav" id="modalSeriesNav" hidden></div>
+
+        <div class="modal-meta-row">
+          <span class="category-chip" id="modalCategory">Animals</span>
+          <span class="meta-dot">·</span>
+          <span id="modalDate">2026-12-20</span>
+          <span class="meta-dot">·</span>
+          <span id="modalViews">12K views</span>
+        </div>
+
+        <h2 class="modal-title" id="modalTitle">Video Title</h2>
+
+        <div class="modal-author-row">
+          <div class="author-info">
+            <span class="author-avatar">Y</span>
+            <div>
+              <div class="author-name" id="modalAuthor">YanZhou</div>
+              <div class="author-role">Creator · Visual Essayist</div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="action-pill" id="modalLikeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span id="modalLikeCount">0</span>
+            </button>
+            <button type="button" class="action-pill" id="modalFavBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span id="modalFavText">Save</span>
+            </button>
+            <button type="button" class="action-pill" id="modalShareBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+
+        <article class="modal-article" id="modalArticle"></article>
+
+        <div class="modal-tags" id="modalTags"></div>
+
+        <!-- Comments -->
+        <section class="comments-section" aria-label="Comments">
+          <div class="comments-head">
+            <h3>Comments <span id="commentCountBadge">0</span></h3>
+          </div>
+
+          <form class="comment-form" id="commentForm">
+            <textarea
+              id="commentInput"
+              rows="2"
+              placeholder="Share what you thought about this video…"
+              maxlength="300"
+            ></textarea>
+            <div class="comment-form-foot">
+              <span class="comment-tip" id="commentTip">Log in to post a comment</span>
+              <button type="submit" class="primary-btn small">Post Comment</button>
+            </div>
+          </form>
+
+          <ul class="comment-list" id="commentList"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log In / Sign Up modal -->
+  <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+    <div class="modal-card auth-modal-card">
+      <button type="button" class="modal-close" id="authModalClose" aria-label="Close dialog">×</button>
+
+      <div class="auth-header">
+        <div class="auth-seal" aria-hidden="true">Y</div>
+        <h2 id="authModalTitle">Welcome to YanZhou Blog</h2>
+        <p>Sign in to bookmark videos, leave comments, and publish new stories.</p>
+      </div>
+
+      <div class="auth-notice" id="authNotice" hidden></div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-mode="login" id="tabLogin">Log In</button>
+        <button type="button" class="auth-tab" role="tab" aria-selected="false" data-mode="register" id="tabRegister">Sign Up</button>
+      </div>
+
+            <form id="authForm" class="auth-form" novalidate>
+        <div id="authStepCredentials">
+          <div class="field-group" id="nicknameGroup" hidden>
+            <label for="authNickname">Display name</label>
+            <input type="text" id="authNickname" placeholder="e.g. Misty Harbor" maxlength="20" autocomplete="nickname" />
+          </div>
+
+          <div class="field-group">
+            <label for="authEmail">Email</label>
+            <input type="email" id="authEmail" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+
+          <div class="field-group">
+            <label for="authPassword">Password</label>
+            <input type="password" id="authPassword" placeholder="At least 6 characters" required autocomplete="current-password" />
+          </div>
+
+          <div class="field-error" id="authError" role="alert" hidden></div>
+
+          <button type="submit" class="primary-btn full" id="authSubmitBtn">Log In</button>
+
+          <p class="auth-demo-hint" id="authHint">
+            We'll email you a 6-digit verification code to confirm it's you.
+          </p>
+        </div>
+
+        <div id="authStepCode" hidden>
+          <p class="code-sent-to">We sent a 6-digit code to <strong id="authCodeEmail"></strong></p>
+
+          <div class="field-group">
+            <label for="authCode">Verification code</label>
+            <input type="text" id="authCode" class="code-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="------" autocomplete="one-time-code" />
+          </div>
+
+          <div class="field-error" id="authCodeError" role="alert" hidden></div>
+
+          <button type="submit" class="primary-btn full" id="authVerifyBtn">Verify &amp; Log In</button>
+
+          <div class="code-actions">
+            <button type="button" class="link-btn" id="resendCodeBtn">Resend code</button>
+            <span class="code-timer" id="codeTimer"></span>
+            <button type="button" class="link-btn" id="changeEmailBtn">Use a different email</button>
+          </div>
+
+          <p class="auth-demo-hint">
+            The code expires in 10 minutes. Can't find it? Check your spam folder.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Publish story modal -->
+  <div class="modal-overlay" id="publishModal" role="dialog" aria-modal="true" aria-labelledby="publishTitle" hidden>
+    <div class="modal-card auth-modal-card publish-modal-card">
+      <button type="button" class="modal-close" id="publishModalClose" aria-label="Close dialog">×</button>
+
+      <div class="auth-header left">
+        <h2 id="publishTitle">Publish a New Story</h2>
+        <p>Add a few details and your video entry will appear immediately under its category.</p>
+      </div>
+
+      <form id="publishForm" class="auth-form">
+        <div class="field-group">
+          <label for="pubTitle">Title</label>
+          <input type="text" id="pubTitle" placeholder="Give your video a memorable title" required maxlength="80" />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="pubCategory">Category</label>
+            <select id="pubCategory">
+              <option value="animal">Animals</option>
+              <option value="funny">Animation</option>
+              <option value="tech">Tech</option>
+              <option value="documentary">Documentaries</option>
+              <option value="food">Food</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="pubDuration">Duration</label>
+            <input type="text" id="pubDuration" placeholder="04:20" value="04:20" maxlength="8" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="pubSummary">Summary</label>
+          <textarea id="pubSummary" rows="3" placeholder="Briefly describe what makes this video special…" required maxlength="240"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="pubTags">Tags (comma-separated)</label>
+          <input type="text" id="pubTags" placeholder="Relaxing, Behind the Scenes, 4K" />
+        </div>
+
+        <button type="submit" class="primary-btn full">Publish to Blog</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Policy modal (Privacy Policy / Terms of Service / Cookie Policy) -->
+  <div class="modal-overlay" id="statementModal" role="dialog" aria-modal="true" aria-labelledby="statementTitle" hidden>
+    <div class="modal-card auth-modal-card statement-modal-card">
+      <button type="button" class="modal-close" id="statementModalClose" aria-label="Close dialog">×</button>
+
+      <div class="auth-header left">
+        <div class="drawer-eyebrow" id="statementEyebrow">POLICY</div>
+        <h2 id="statementTitle">Privacy Policy</h2>
+        <p id="statementSubtitle">YanZhou Blog · Content, privacy &amp; cookie details</p>
+      </div>
+
+      <div class="statement-body" id="statementBody">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="statement-foot">
+        <span class="statement-updated">Last updated: December 2026 · Contact: <a href="mailto:longgong313@gmail.com">longgong313@gmail.com</a></span>
+        <button type="button" class="primary-btn small" id="statementOkBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
